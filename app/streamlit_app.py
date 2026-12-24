@@ -41,7 +41,8 @@ HOST, HEADERS, JOB_ID = _cfg()
 
 
 def api(method, path, **kw):
-    r = requests.request(method, f"{HOST}{path}", headers=HEADERS, timeout=60, **kw)
+    headers = kw.pop("headers", HEADERS)
+    r = requests.request(method, f"{HOST}{path}", headers=headers, timeout=60, **kw)
     if r.status_code >= 400:
         raise RuntimeError(f"{method} {path} -> {r.status_code}: {r.text[:300]}")
     return r
