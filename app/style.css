@@ -1,0 +1,71 @@
+/* One palette: ink text, grey lines, Spark orange as the only accent. No gradients, no glass, no shadows. */
+:root {
+  --ink: #1B2430;
+  --muted: #5B6472;
+  --line: #E3E6EA;
+  --panel: #F5F6F8;
+  --accent: #C2410C;
+  --ok: #166534;     --ok-bg: #E8F3EC;
+  --run: #92400E;    --run-bg: #FDF1E3;
+  --bad: #991B1B;    --bad-bg: #FBEAEA;
+  --space: 8px;
+}
+
+/* type: the device's own system font (loads instantly), numbers that line up in tables */
+html, body, [class*="css"] { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.block-container { max-width: 1120px; padding-top: 2rem; padding-bottom: 4rem; }
+h1, h2, h3 { color: var(--ink); letter-spacing: -0.01em; }
+h3 { font-size: 1.15rem !important; font-weight: 650 !important; margin-top: calc(var(--space) * 3) !important; }
+.num, .mono { font-variant-numeric: tabular-nums; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em; }
+
+/* header */
+.app-head { border-bottom: 1px solid var(--line); padding-bottom: calc(var(--space) * 2); margin-bottom: calc(var(--space) * 2); }
+.app-head .eyebrow { color: var(--accent); font-size: 0.8rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; }
+.app-head h1 { font-size: 1.9rem; font-weight: 700; margin: 4px 0 6px 0; padding: 0; line-height: 1.2; }
+.app-head p { color: var(--muted); margin: 0; font-size: 0.98rem; max-width: 70ch; }
+
+/* key figures */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--space) * 1.5); margin: calc(var(--space) * 2) 0; }
+.kpi { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fff; }
+.kpi .v { font-size: 1.45rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.kpi .l { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+.kpi.warn .v { color: var(--accent); }
+
+/* short explanation under a section title */
+.lead { color: var(--muted); margin: -4px 0 calc(var(--space) * 2) 0; max-width: 72ch; }
+
+/* notes */
+.note { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 14px; border-radius: 0 6px 6px 0; color: var(--ink); margin: var(--space) 0 calc(var(--space) * 2); }
+.banner { background: var(--run-bg); color: var(--run); border: 1px solid #F3D9B8; padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; margin-bottom: var(--space); }
+
+/* status badges always carry a word, never colour alone */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.badge.ok  { color: var(--ok);  background: var(--ok-bg); }
+.badge.run { color: var(--run); background: var(--run-bg); }
+.badge.bad { color: var(--bad); background: var(--bad-bg); }
+
+/* runs table */
+table.runs { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+table.runs th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.8rem; border-bottom: 1px solid var(--line); padding: 8px 10px; }
+table.runs td { border-bottom: 1px solid var(--line); padding: 10px; vertical-align: top; font-variant-numeric: tabular-nums; }
+table.runs tr:hover td { background: var(--panel); }
+table.runs td:last-child { white-space: nowrap; }
+table.runs .sub { color: var(--muted); font-size: 0.8rem; }
+
+/* small interactions: a quiet hover and a clear keyboard focus ring, no animations */
+.stButton button, .stDownloadButton button { border-radius: 6px; font-weight: 600; transition: background-color .12s ease; }
+:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--line); margin-top: calc(var(--space) * 6); padding-top: calc(var(--space) * 2); }
+.footer a { color: var(--muted); }
+
+/* phones */
+@media (max-width: 640px) {
+  .block-container { padding-top: 1rem; padding-left: 1rem; padding-right: 1rem; }
+  .app-head h1 { font-size: 1.45rem; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpi .v { font-size: 1.2rem; }
+  table.runs .hide-sm { display: none; }
+}
