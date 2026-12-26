@@ -9,7 +9,7 @@ A cloud service that stores datasets in cloud storage and processes them in para
 
 | Part | Where |
 |---|---|
-| Upload CSV / JSON / Parquet to cloud storage (Unity Catalog Volume) | `app/streamlit_app.py` (Files API) |
+| Web interface: upload, run a job, monitor, results (with downloads), performance | `app/streamlit_app.py` (pages), `app/data.py` (Files API and Jobs API), `app/style.css` |
 | Data ingestion: NYC Yellow Taxi trips, full year 2023 (38.3M rows) | `notebooks/01_setup_and_ingest.py` |
 | Data measures (8) and preparation operations (5) | `notebooks/02_profile_and_prepare.py` |
 | Spark tasks: regression (supervised), K-Means (unsupervised), FP-Growth, time aggregation, correlation | `src/spark_tasks.py`, `notebooks/03_run_spark_tasks.py` |
@@ -17,11 +17,12 @@ A cloud service that stores datasets in cloud storage and processes them in para
 | Performance evaluation (3 runs per worker count, speedup, efficiency) | `notebooks/04_performance_evaluation.py` |
 | Pure-CPU scaling check that explains the performance results | `notebooks/06_scaling_diagnostics.py` |
 | Job runner started by the web interface (Databricks Jobs API) | `notebooks/05_job_runner.py` |
+| Measures and chosen preparation steps for an uploaded file (trim text, fill missing, drop missing, remove duplicates, remove outliers) | `src/prepare_upload.py`, called by notebook `05` |
 
 ## Architecture
 
 ```
-Browser ──> Streamlit Community Cloud (app/streamlit_app.py)
+Browser ──> Streamlit Community Cloud (app/streamlit_app.py + app/data.py)
               │  Files API: upload / read results / read history
               │  Jobs API:  run-now, runs/list (status, start, end)
               ▼
@@ -36,9 +37,12 @@ Browser ──> Streamlit Community Cloud (app/streamlit_app.py)
 
 1. Import the `notebooks/` and `src/` folders into a Databricks workspace.
 2. Run notebooks `01`, `02`, then `03` (Spark tasks), `04` (performance) and `06` (CPU check).
-3. Create a job that runs notebook `05` with parameters `task`, `input_path`, `workers`, `run_label`.
-4. Deploy `app/` on Streamlit Community Cloud and set these secrets:
+3. Create a job that runs notebook `05` with parameters `task`, `input_path`, `workers`, `run_label` and `prep` (empty = measures only).
+4. Deploy `app/streamlit_app.py` on Streamlit Community Cloud (the theme is in `.streamlit/config.toml`
+   at the repository root) and set these secrets:
    `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, `DATABRICKS_JOB_ID`.
+   Without working secrets (for example after the token expires) the app shows the saved results
+   in `app/demo_data/` under a banner, and uploading and starting jobs are switched off.
 
 ## Results
 
