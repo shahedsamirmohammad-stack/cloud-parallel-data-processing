@@ -1,0 +1,9 @@
+{
+  "rows": 38310226,
+  "columns": 19,
+  "missing_total": 6546780,
+  "duplicate_rows": 2,
+  "fare_iqr_outliers": 4187228,
+  "rows_after_preparation": 37035928,
+  "rows_removed": 1274298
+}
