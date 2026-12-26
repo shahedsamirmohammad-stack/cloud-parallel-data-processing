@@ -1,0 +1,2 @@
+{"run_id": "run_20261223_175949", "task": "all", "workers": 4, "status": "completed", "started_utc": "2026-12-23T17:59:49+00:00", "finished_utc": "2026-12-23T18:58:11+00:00", "wall_seconds": 3501.73, "error": null}
+{"run_id": "test_job_agg_2w", "task": "agg", "workers": "2", "status": "completed", "started_utc": "2026-12-24T10:07:06+00:00", "finished_utc": "2026-12-24T10:09:05+00:00", "error": null}
