@@ -1,0 +1,111 @@
+{
+  "results/performance": [
+    {
+      "name": "performance_summary.csv",
+      "is_directory": false,
+      "file_size": 0,
+      "last_modified": null
+    },
+    {
+      "name": "cpu_scaling_summary.csv",
+      "is_directory": false,
+      "file_size": 0,
+      "last_modified": null
+    }
+  ],
+  "results": [
+    {
+      "name": "profiling",
+      "is_directory": true,
+      "file_size": 0,
+      "last_modified": null
+    },
+    {
+      "name": "performance",
+      "is_directory": true,
+      "file_size": 0,
+      "last_modified": null
+    },
+    {
+      "name": "run_20261223_175949",
+      "is_directory": true,
+      "file_size": 0,
+      "last_modified": null
+    }
+  ],
+  "results/run_20261223_175949": [
+    {
+      "name": "kmeans",
+      "is_directory": true,
+      "file_size": 0,
+      "last_modified": null
+    },
+    {
+      "name": "fpgrowth",
+      "is_directory": true,
+      "file_size": 0,
+      "last_modified": null
+    },
+    {
+      "name": "_metrics",
+      "is_directory": true,
+      "file_size": 0,
+      "last_modified": null
+    }
+  ],
+  "results/run_20261223_175949/kmeans": [
+    {
+      "name": "cluster_profile",
+      "is_directory": true,
+      "file_size": 0,
+      "last_modified": null
+    },
+    {
+      "name": "k_search",
+      "is_directory": true,
+      "file_size": 0,
+      "last_modified": null
+    }
+  ],
+  "results/run_20261223_175949/fpgrowth": [
+    {
+      "name": "association_rules",
+      "is_directory": true,
+      "file_size": 0,
+      "last_modified": null
+    }
+  ],
+  "results/run_20261223_175949/kmeans/cluster_profile": [
+    {
+      "name": "part-00000.csv",
+      "is_directory": false,
+      "file_size": 0,
+      "last_modified": null
+    }
+  ],
+  "results/run_20261223_175949/kmeans/k_search": [
+    {
+      "name": "part-00000.csv",
+      "is_directory": false,
+      "file_size": 0,
+      "last_modified": null
+    }
+  ],
+  "results/run_20261223_175949/fpgrowth/association_rules": [
+    {
+      "name": "part-00000.csv",
+      "is_directory": false,
+      "file_size": 0,
+      "last_modified": null
+    }
+  ],
+  "results/run_20261223_175949/_metrics": [
+    {
+      "name": "run_20261223_175949.json",
+      "is_directory": false,
+      "file_size": 0,
+      "last_modified": null
+    }
+  ],
+  "uploads": []
+}

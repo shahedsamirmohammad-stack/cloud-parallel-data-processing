@@ -1,0 +1,20 @@
+[
+  {
+    "run_id": 290546868454476,
+    "task": "agg",
+    "workers": "2",
+    "state": "SUCCESS",
+    "start_ms": 1798106815000,
+    "seconds": 130,
+    "message": ""
+  },
+  {
+    "run_id": 373162862577925,
+    "task": "profile",
+    "workers": "1",
+    "state": "SUCCESS",
+    "start_ms": null,
+    "seconds": 35,
+    "message": ""
+  }
+]
