@@ -1,0 +1,5 @@
+{"task": "agg", "status": "completed", "seconds": 73.8, "result": {"tables": 5}}
+{"task": "features", "status": "completed", "seconds": 66.8, "result": {"fare_total": 0.98, "distance_fare": 0.95, "minutes_fare": 0.85}}
+{"task": "regression", "status": "completed", "seconds": 722.6, "result": {"rf_r2": 0.961, "rf_rmse": 3.506, "rf_mae": 1.066, "lr_r2": 0.933, "lr_rmse": 4.587}}
+{"task": "kmeans", "status": "completed", "seconds": 2563.1, "result": {"best_k": 4, "silhouette": 0.488}}
+{"task": "fpgrowth", "status": "completed", "seconds": 46.8, "result": {"itemsets": 557, "rules": 1379, "max_lift": 5.61}}
