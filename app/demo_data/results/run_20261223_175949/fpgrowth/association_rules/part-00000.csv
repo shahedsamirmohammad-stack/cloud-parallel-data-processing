@@ -1,0 +1,4 @@
+antecedent,consequent,support,confidence,lift
+"long distance, high tip, card",airport,0.058,0.56,5.61
+"long distance, weekday, card",airport,0.055,0.55,5.52
+"airport, card",long distance,0.075,0.96,5.42
