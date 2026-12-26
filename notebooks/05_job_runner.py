@@ -7,7 +7,9 @@
 # MAGIC times; this notebook also writes its own record to `history/runs.jsonl` and the results to
 # MAGIC `results/<run_id>/`.
 # MAGIC
-# MAGIC * `task = profile` - data measures for **any uploaded file** (CSV, JSON or Parquet)
+# MAGIC * `task = profile` - data measures for **any uploaded file** (CSV, JSON or Parquet). With `prep`
+# MAGIC   (a comma-separated list chosen in the web interface) it also prepares the file, saves the prepared
+# MAGIC   table as `prepared.csv` and measures it again. Without `prep` it works exactly as before.
 # MAGIC * `task = agg | kmeans | regression | fpgrowth | features | all` - Spark tasks on the prepared
 # MAGIC   taxi data, on a standalone cluster with the chosen number of workers
 
@@ -17,10 +19,12 @@ dbutils.widgets.text("task", "profile")
 dbutils.widgets.text("input_path", "")
 dbutils.widgets.text("workers", "4")
 dbutils.widgets.text("run_label", "")
+dbutils.widgets.text("prep", "")  # e.g. "remove_duplicates,fill_missing" - empty = measures only
 TASK = dbutils.widgets.get("task").strip()
 INPUT = dbutils.widgets.get("input_path").strip()
 WORKERS = int(dbutils.widgets.get("workers") or 4)
 LABEL = dbutils.widgets.get("run_label").strip()
+PREP_TEXT = dbutils.widgets.get("prep").strip()
 
 
 # COMMAND ----------
@@ -80,7 +84,7 @@ started = datetime.now(timezone.utc).isoformat()
 out = f"{BASE}/results/{run_id}"
 os.makedirs(out, exist_ok=True)
 save_history({"run_id": run_id, "task": TASK, "input": INPUT, "workers": WORKERS, "status": "running",
-              "started_utc": started})
+              "started_utc": started, **({"prep": PREP_TEXT} if PREP_TEXT else {})})
 
 def read_any(path):
     ext = path.lower().rsplit(".", 1)[-1]
@@ -90,8 +94,8 @@ def read_any(path):
         return spark.read.option("multiLine", ext == "json").json(path)
     return spark.read.parquet(path)
 
-def profile(path):
-    df = read_any(path)
+def measures(df):
+    """Rows, columns, missing values, duplicates, distinct values and statistics of number columns."""
     n = df.count()
     cols = df.columns
     miss = df.select([F.sum(F.col(c).isNull().cast("int")).alias(c) for c in cols]).first().asDict()
@@ -104,8 +108,45 @@ def profile(path):
            "missing": {k: int(v or 0) for k, v in miss.items()},
            "distinct_approx": {k: int(v) for k, v in distinct.items()},
            "numeric_summary": stats.to_dict(orient="records") if stats is not None else []}
+    return res
+
+def profile(path):
+    res = measures(read_any(path))
     json.dump(res, open(f"{out}/profile.json", "w"), indent=2, default=str)
     return res
+
+def load_prepare_module():
+    """src/prepare_upload.py, from the same place as the other scripts or from the Volume copy."""
+    for d in (SRC, f"{BASE}/code"):
+        if os.path.exists(os.path.join(d, "prepare_upload.py")):
+            shutil.copy(os.path.join(d, "prepare_upload.py"), CODE)
+            import prepare_upload
+            return importlib.reload(prepare_upload)
+    raise FileNotFoundError("prepare_upload.py not found - upload src/prepare_upload.py first")
+
+def write_one_csv(df, dest):
+    """Spark writes a folder of part files; keep one CSV file at dest."""
+    tmp = dest + "_parts"
+    df.coalesce(1).write.mode("overwrite").option("header", True).csv(tmp)
+    parts = sorted(glob.glob(f"{tmp}/part-*.csv"))
+    if parts:
+        shutil.copyfile(parts[0], dest)
+    else:  # no rows left: keep the header only
+        open(dest, "w").write(",".join(df.columns) + "\n")
+    shutil.rmtree(tmp, ignore_errors=True)
+
+def prepare_file(path, before):
+    """Run the chosen preparation steps, save prepared.csv and measure it again."""
+    prep = load_prepare_module()
+    ops, ignored = prep.parse_ops(PREP_TEXT)
+    prepared, steps = prep.prepare(read_any(path), ops)
+    write_one_csv(prepared, f"{out}/prepared.csv")
+    after = measures(spark.read.option("header", True).option("inferSchema", True).csv(f"{out}/prepared.csv"))
+    json.dump(after, open(f"{out}/profile_prepared.json", "w"), indent=2, default=str)
+    summary = {"operations": ops, "ignored": ignored, "rows_before": before["rows"], "rows_after": after["rows"],
+               "prepared_file": f"results/{run_id}/prepared.csv", "steps": steps}
+    json.dump(summary, open(f"{out}/prep.json", "w"), indent=2, default=str)
+    return summary
 
 
 # COMMAND ----------
@@ -114,6 +155,9 @@ status, error, result = "completed", None, None
 try:
     if TASK == "profile":
         result = profile(INPUT)
+        if PREP_TEXT:
+            p = prepare_file(INPUT, result)
+            result = {**result, "preparation": {k: p[k] for k in ("operations", "rows_before", "rows_after")}}
     else:
         cluster.ensure_env()
         data = INPUT if INPUT.endswith("/silver") else local_copy_of_silver()
@@ -132,6 +176,7 @@ except Exception as e:
     status, error = "failed", f"{type(e).__name__}: {e}"
 
 rec = {"run_id": run_id, "task": TASK, "input": INPUT, "workers": WORKERS, "status": status,
+       **({"prep": PREP_TEXT} if PREP_TEXT else {}),
        "started_utc": started, "finished_utc": datetime.now(timezone.utc).isoformat(),
        "error": error, "result": result}
 save_history(rec)
